@@ -361,6 +361,7 @@ const struct sbi_hart_ext_data sbi_hart_ext[] = {
 	__SBI_HART_EXT_DATA(smlwidlist, SBI_HART_EXT_SMLWIDLIST),
 	__SBI_HART_EXT_DATA(smwiddeleg, SBI_HART_EXT_SMWIDDELEG),
 	__SBI_HART_EXT_DATA(sswid, SBI_HART_EXT_SSWID),
+	__SBI_HART_EXT_DATA(smsd, SBI_HART_EXT_SMSD),
 };
 
 _Static_assert(SBI_HART_EXT_MAX == array_size(sbi_hart_ext),
