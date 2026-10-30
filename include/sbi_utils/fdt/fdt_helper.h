@@ -11,6 +11,8 @@
 #define __FDT_HELPER_H__
 
 #include <sbi/sbi_types.h>
+#include <sbi/sbi_hart.h>
+
 
 struct fdt_match {
 	const char *compatible;
@@ -50,6 +52,9 @@ int fdt_parse_hart_id(const void *fdt, int cpu_offset, u32 *hartid);
 int fdt_parse_cbom_block_size(const void *fdt, int cpu_offset, unsigned long  *cbom_block_size);
 
 int fdt_parse_isa_extensions_all_harts(const void *fdt);
+
+bool fdt_cpu_has_extension(const void *fdt, int cpu_offset,
+			   enum sbi_hart_extensions ext);
 
 int fdt_parse_gaisler_uart_node(const void *fdt, int nodeoffset,
 				struct platform_uart_data *uart);
