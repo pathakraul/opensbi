@@ -19,9 +19,11 @@
 #include <sbi/sbi_hart_pmp.h>
 #include <sbi/sbi_hart_worlds.h>
 #include <sbi/sbi_platform.h>
+#include <sbi/sbi_hart_mpt.h>
 #include <sbi/sbi_pmu.h>
 #include <sbi/sbi_string.h>
 #include <sbi/sbi_trap.h>
+
 
 unsigned long hart_features_offset;
 
@@ -783,7 +785,15 @@ int sbi_hart_init(struct sbi_scratch *scratch, bool cold_boot)
 		return rc;
 
 	if (cold_boot) {
-		rc = sbi_hart_pmp_init(scratch);
+		/*
+		 * When Smsd is present then the MPT is the hart memory protection
+		 * mechanism active which also programs pmp/epmp from its functions
+		 * A failure other than SBI_ENODEV is a boot failure. PMP/ePMP
+		 * works without MPT in case Smsd is not preset.
+		 */
+		rc = sbi_mpt_init();
+		if (rc == SBI_ENODEV)
+			rc = sbi_hart_pmp_init(scratch);
 		if (rc)
 			return rc;
 
