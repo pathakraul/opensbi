@@ -422,8 +422,8 @@ static int sbi_hart_oldpmp_configure(struct sbi_scratch *scratch,
 	return 0;
 }
 
-static void sbi_hart_pmp_unconfigure(struct sbi_scratch *scratch,
-				     struct sbi_domain *dom)
+void sbi_hart_pmp_unconfigure(struct sbi_scratch *scratch,
+			      struct sbi_domain *dom)
 {
 	int i, pmp_count = sbi_hart_pmp_count(scratch);
 
@@ -435,6 +435,38 @@ static void sbi_hart_pmp_unconfigure(struct sbi_scratch *scratch,
 		sbi_platform_pmp_disable(sbi_platform_ptr(scratch), i);
 		sbi_hart_pmp_disable(i);
 	}
+}
+
+int sbi_hart_pmp_configure(struct sbi_scratch *scratch, struct sbi_domain *dom)
+{
+	if (!sbi_hart_pmp_count(scratch))
+		return 0;
+
+	if (sbi_hart_has_extension(scratch, SBI_HART_EXT_SMEPMP))
+		return sbi_hart_smepmp_configure(scratch, dom);
+	else
+		return sbi_hart_oldpmp_configure(scratch, dom);
+}
+
+int sbi_hart_pmp_temp_map_range(struct sbi_scratch *scratch,
+				unsigned long addr, unsigned long size)
+{
+	/* Only Smepmp restricts M-mode access to S/U-mode memory */
+	if (!sbi_hart_pmp_count(scratch) ||
+	    !sbi_hart_has_extension(scratch, SBI_HART_EXT_SMEPMP))
+		return 0;
+
+	return sbi_hart_smepmp_temp_map_range(scratch, addr, size);
+}
+
+int sbi_hart_pmp_temp_unmap_range(struct sbi_scratch *scratch,
+				  unsigned long addr, unsigned long size)
+{
+	if (!sbi_hart_pmp_count(scratch) ||
+	    !sbi_hart_has_extension(scratch, SBI_HART_EXT_SMEPMP))
+		return 0;
+
+	return sbi_hart_smepmp_temp_unmap_range(scratch, addr, size);
 }
 
 static struct sbi_hart_protection pmp_protection = {
